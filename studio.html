@@ -180,6 +180,78 @@
       font-weight: 800;
     }
 
+    .access-card {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(260px, 360px);
+      align-items: center;
+      gap: 1.25rem;
+      margin-bottom: 1.25rem;
+      padding: 1.1rem 1.25rem;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel);
+    }
+
+    .access-card h2 {
+      margin: 0.35rem 0 0.25rem;
+      font-size: 1.1rem;
+    }
+
+    .access-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    .access-form {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: end;
+      gap: 0.55rem;
+    }
+
+    .access-form label {
+      grid-column: 1 / -1;
+      margin-bottom: -0.3rem;
+      color: #dbe3f4;
+      font-size: 0.78rem;
+      font-weight: 650;
+    }
+
+    .access-form input {
+      width: 100%;
+      min-height: 2.7rem;
+      padding: 0.55rem 0.7rem;
+      border: 1px solid var(--line);
+      border-radius: 0.7rem;
+      background: #0b0d17;
+      color: var(--text);
+    }
+
+    .access-button {
+      min-height: 2.7rem;
+      padding: 0.6rem 0.85rem;
+      border: 1px solid var(--line);
+      border-radius: 0.7rem;
+      background: var(--panel-raised);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 0.78rem;
+      font-weight: 750;
+    }
+
+    .access-button:hover {
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    .access-status {
+      grid-column: 1 / -1;
+      min-height: 1.2em;
+      margin: 0 !important;
+      font-size: 0.76rem !important;
+    }
+
     .studio-grid {
       display: grid;
       grid-template-columns: minmax(290px, 370px) minmax(0, 1fr);
@@ -516,6 +588,27 @@
       transform: translateY(0);
     }
 
+    .create-button:disabled {
+      cursor: not-allowed;
+      filter: saturate(0.35);
+      opacity: 0.55;
+      transform: none;
+    }
+
+    .billing-consent {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.6rem;
+      color: #d4d9e8;
+      font-size: 0.76rem;
+    }
+
+    .billing-consent input {
+      flex: 0 0 auto;
+      margin-top: 0.25rem;
+      accent-color: var(--accent);
+    }
+
     .status-message {
       min-height: 2.5em;
       margin: -0.75rem 0 0;
@@ -581,6 +674,23 @@
       border-radius: 0.65rem;
       background: #28312a;
       box-shadow: 0 22px 65px rgba(0, 0, 0, 0.34);
+    }
+
+    .generated-video {
+      position: absolute;
+      z-index: 3;
+      width: 100%;
+      height: 100%;
+      background: #000;
+      inset: 0;
+      object-fit: contain;
+    }
+
+    .preview-frame.has-video .sample-art,
+    .preview-frame.has-video .scene-vignette,
+    .preview-frame.has-video .scene-label,
+    .preview-frame.has-video .scene-caption {
+      display: none;
     }
 
     .preview-frame.is-square {
@@ -704,6 +814,18 @@
       font-size: 0.73rem;
     }
 
+    .download-link {
+      color: var(--cyan);
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .download-link:hover {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
     .page-footer {
       display: flex;
       justify-content: space-between;
@@ -795,6 +917,10 @@
         min-height: 500px;
         order: 2;
       }
+
+      .access-card {
+        grid-template-columns: minmax(0, 1fr);
+      }
     }
 
     @media (max-width: 600px) {
@@ -817,6 +943,10 @@
       }
 
       .controls {
+        padding: 1rem;
+      }
+
+      .access-card {
         padding: 1rem;
       }
 
@@ -870,27 +1000,42 @@
   <main>
     <section class="workspace-heading" aria-labelledby="page-title">
       <div>
-        <p class="eyebrow">Concept playground · No account needed</p>
-        <h1 id="page-title">Frame a new idea.</h1>
-        <p class="heading-copy">Shape a scene with a prompt, a visual direction, and a frame. Keep experimenting without a checkout screen or usage counter.</p>
+        <p class="eyebrow">Private text-to-video studio</p>
+        <h1 id="page-title">Bring your prompt to life.</h1>
+        <p class="heading-copy">Generate a real video with fal.ai Seedance 2.0 Fast. Keep your API key on the server and your access code private.</p>
       </div>
     </section>
 
-    <aside class="prototype-note" aria-label="Demo information">
+    <aside class="prototype-note" aria-label="Generation and billing information">
       <span class="note-mark" aria-hidden="true">i</span>
-      <p><strong>Browser-only demo:</strong> this page makes an illustrative concept preview, not an AI-generated video. It has no purchase flow, usage cap, or external AI service. Images you choose stay on this device.</p>
+      <p><strong>Real generation uses fal.ai credits.</strong> The current docs list Seedance 2.0 Fast 720p at about $0.2419 per second (roughly $1.45 for 6 seconds); prices can change. GitHub Pages cannot run the secure backend, so deploy this project to Vercel and add the two server-side secrets before generating.</p>
     </aside>
+
+    <section class="access-card" aria-labelledby="access-heading">
+      <div>
+        <span class="preview-badge">Private access</span>
+        <h2 id="access-heading">Unlock your generator</h2>
+        <p>Enter the access code stored in your Vercel environment settings. It is kept in this browser tab only.</p>
+      </div>
+      <form class="access-form" id="access-form">
+        <label for="access-code">Private access code</label>
+        <input id="access-code" type="password" maxlength="256" autocomplete="current-password" required />
+        <button class="access-button" id="access-submit" type="submit">Unlock</button>
+        <button class="access-button" id="lock-button" type="button" hidden>Lock</button>
+        <p class="access-status" id="access-status" role="status" aria-live="polite">Set FAL_KEY and FRAME_LAB_ACCESS_CODE on Vercel, then redeploy.</p>
+      </form>
+    </section>
 
     <div class="studio-grid">
       <form class="controls" id="concept-form">
         <div class="panel-heading">
-          <h2>Build a concept</h2>
-          <p>Try a prompt and tune the frame.</p>
+          <h2>Build your video</h2>
+          <p>Camera and mood choices are added as prompt direction.</p>
         </div>
 
         <div>
           <label class="field-label" for="scene-prompt">Describe your scene</label>
-          <textarea class="prompt-box" id="scene-prompt" placeholder="A tiny cabin above a quiet sea at sunrise, soft mist, warm window light..." required></textarea>
+          <textarea class="prompt-box" id="scene-prompt" maxlength="1200" placeholder="A tiny cabin above a quiet sea at sunrise, soft mist, warm window light..." required></textarea>
           <div class="prompt-presets" aria-label="Prompt examples">
             <button class="preset" type="button" data-prompt="A quiet coastal road at sunrise, soft mist over the water, warm film colors">Coastal dawn</button>
             <button class="preset" type="button" data-prompt="A small glass greenhouse in a rainy city, reflections, moody evening light">Rainy city</button>
@@ -899,9 +1044,10 @@
         </div>
 
         <div>
-          <p class="field-label"><span>Reference image</span><span>Optional · stays on device</span></p>
+          <p class="field-label"><span>Reference image</span><span>Local preview only</span></p>
           <input class="visually-hidden" id="reference-file" type="file" accept="image/*" />
           <label class="upload-zone" for="reference-file">Choose an image from this device</label>
+          <p class="field-hint">The selected image is not uploaded; this model uses text-to-video.</p>
           <div class="reference-card" id="reference-card" hidden>
             <img id="reference-image" alt="" />
             <div class="reference-info">
@@ -970,14 +1116,18 @@
                 </select>
               </div>
               <div class="select-field">
-                <label for="frame-rate">Frame rate</label>
-                <select id="frame-rate">
-                  <option value="24" selected>24 FPS</option>
-                  <option value="30">30 FPS</option>
-                  <option value="60">60 FPS</option>
+                <label for="resolution">Resolution</label>
+                <select id="resolution">
+                  <option value="480p" selected>480p · faster</option>
+                  <option value="720p">720p · higher detail</option>
                 </select>
               </div>
             </div>
+
+            <label class="billing-consent">
+              <input id="generate-audio" type="checkbox" />
+              <span>Generate synchronized audio. fal.ai currently lists the same per-second price with or without audio.</span>
+            </label>
 
             <div>
               <label class="field-label" for="seed-value">Repeatable seed</label>
@@ -990,14 +1140,18 @@
 
             <div>
               <label class="field-label" for="negative-prompt">Avoid in concept <span>Optional</span></label>
-              <textarea class="prompt-box negative-prompt" id="negative-prompt" placeholder="For example: text, logos, oversaturated colors"></textarea>
+              <textarea class="prompt-box negative-prompt" id="negative-prompt" maxlength="500" placeholder="For example: text, logos, oversaturated colors"></textarea>
             </div>
           </div>
         </details>
 
-        <button class="create-button" type="submit">Update demo preview <span aria-hidden="true">↗</span></button>
+        <label class="billing-consent">
+          <input id="billing-consent" type="checkbox" required />
+          <span>I understand that generating a video sends a billable request to fal.ai.</span>
+        </label>
+        <button class="create-button" id="generate-button" type="submit" disabled>Generate real video <span aria-hidden="true">↗</span></button>
         <button class="export-button" id="export-settings" type="button">Download settings as JSON</button>
-        <p class="status-message" id="status-message" role="status" aria-live="polite">Your prompt changes the concept label. No video is rendered or downloaded.</p>
+        <p class="status-message" id="status-message" role="status" aria-live="polite">Unlock the private backend to enable real generation.</p>
       </form>
 
       <section class="preview-card" aria-labelledby="preview-title">
@@ -1037,6 +1191,7 @@
               <circle cx="361" cy="129" r="2.5" fill="#fff3dc" opacity="0.7" />
               <circle cx="1080" cy="156" r="2" fill="#fff3dc" opacity="0.7" />
             </svg>
+            <video class="generated-video" id="generated-video" controls playsinline hidden></video>
             <div class="scene-vignette"></div>
             <span class="scene-label">ILLUSTRATIVE SAMPLE · NOT GENERATED MEDIA</span>
             <span class="scene-caption" id="scene-caption">A quiet place between day and night</span>
@@ -1046,9 +1201,10 @@
         <div class="preview-footer">
           <div>
             <p class="output-title" id="output-title">Landscape study</p>
-            <p class="output-description" id="output-description">Starter artwork · browser-only concept</p>
+            <p class="output-description" id="output-description">Sample artwork appears until the first generation completes.</p>
           </div>
           <span class="ratio-chip" id="ratio-chip">16:9</span>
+          <a class="download-link" id="download-video" target="_blank" rel="noopener noreferrer" hidden>Open video</a>
         </div>
       </section>
     </div>
@@ -1061,6 +1217,11 @@
 
   <script>
     const form = document.getElementById("concept-form");
+    const accessForm = document.getElementById("access-form");
+    const accessCodeInput = document.getElementById("access-code");
+    const accessStatus = document.getElementById("access-status");
+    const accessSubmit = document.getElementById("access-submit");
+    const lockButton = document.getElementById("lock-button");
     const promptInput = document.getElementById("scene-prompt");
     const aspectSelect = document.getElementById("aspect-ratio");
     const lookSelect = document.getElementById("visual-look");
@@ -1068,20 +1229,81 @@
     const motionStrengthInput = document.getElementById("motion-strength");
     const motionValue = document.getElementById("motion-value");
     const clipDurationSelect = document.getElementById("clip-duration");
-    const frameRateSelect = document.getElementById("frame-rate");
+    const resolutionSelect = document.getElementById("resolution");
+    const generateAudioInput = document.getElementById("generate-audio");
     const seedInput = document.getElementById("seed-value");
     const negativePromptInput = document.getElementById("negative-prompt");
     const previewFrame = document.getElementById("preview-frame");
     const statusMessage = document.getElementById("status-message");
+    const generateButton = document.getElementById("generate-button");
+    const billingConsent = document.getElementById("billing-consent");
     const outputTitle = document.getElementById("output-title");
     const outputDescription = document.getElementById("output-description");
+    const previewBadge = document.querySelector(".preview-header .preview-badge");
     const sceneCaption = document.getElementById("scene-caption");
     const ratioChip = document.getElementById("ratio-chip");
+    const generatedVideo = document.getElementById("generated-video");
+    const downloadVideo = document.getElementById("download-video");
     const referenceFile = document.getElementById("reference-file");
     const referenceCard = document.getElementById("reference-card");
     const referenceImage = document.getElementById("reference-image");
     const referenceName = document.getElementById("reference-name");
+    const accessCodeStorageKey = "frame-lab-access-code";
     let referenceUrl = "";
+
+    function isGitHubPagesOrLocalFile() {
+      return window.location.protocol === "file:" || window.location.hostname.endsWith(".github.io");
+    }
+
+    async function sendApiRequest(payload, accessCode) {
+      let response;
+      try {
+        response = await fetch("/api/video", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${accessCode}`
+          },
+          body: JSON.stringify(payload)
+        });
+      } catch {
+        throw new Error("Could not reach the Vercel video service. Check the deployment and try again.");
+      }
+
+      let result;
+      try {
+        result = await response.json();
+      } catch {
+        throw new Error("The video service returned an unreadable response.");
+      }
+      if (!response.ok) {
+        const error = new Error(result.error || `The video service returned ${response.status}.`);
+        error.status = response.status;
+        throw error;
+      }
+      return result;
+    }
+
+    function setAccessUnlocked(unlocked) {
+      generateButton.disabled = !unlocked;
+      billingConsent.disabled = !unlocked;
+      accessSubmit.hidden = unlocked;
+      accessCodeInput.disabled = unlocked;
+      lockButton.hidden = !unlocked;
+    }
+
+    setAccessUnlocked(false);
+    if (isGitHubPagesOrLocalFile()) {
+      accessStatus.textContent = "This GitHub Pages/local URL cannot run the secure API. Deploy this project to Vercel first.";
+    }
+
+    function expireAccessCode() {
+      window.sessionStorage.removeItem(accessCodeStorageKey);
+      setAccessUnlocked(false);
+      accessCodeInput.disabled = false;
+      accessCodeInput.value = "";
+      accessStatus.textContent = "Access code was rejected. Enter the private code again.";
+    }
 
     function applyMotionSettings() {
       const strength = Number(motionStrengthInput.value) / 100;
@@ -1106,9 +1328,6 @@
       }
 
       return {
-        project: "Frame Lab",
-        mode: "browser-demo-settings",
-        aiVideoGenerated: false,
         prompt: promptInput.value.trim(),
         negativePrompt: negativePromptInput.value.trim(),
         aspectRatio: aspectSelect.value,
@@ -1116,7 +1335,8 @@
         cameraMotion: cameraMotionSelect.value,
         motionStrengthPercent: Number(motionStrengthInput.value),
         durationSeconds: Number(clipDurationSelect.value),
-        frameRateFps: Number(frameRateSelect.value),
+        resolution: resolutionSelect.value,
+        generateAudio: generateAudioInput.checked,
         seed
       };
     }
@@ -1127,7 +1347,7 @@
         return;
       }
 
-      const json = JSON.stringify(settings, null, 2);
+      const json = JSON.stringify({ project: "Frame Lab", ...settings }, null, 2);
       const fileUrl = URL.createObjectURL(new Blob([json], { type: "application/json" }));
       const downloadLink = document.createElement("a");
       downloadLink.href = fileUrl;
@@ -1136,10 +1356,63 @@
       downloadLink.click();
       downloadLink.remove();
       window.setTimeout(() => URL.revokeObjectURL(fileUrl), 1000);
-      statusMessage.textContent = "Settings JSON downloaded. It contains settings only, not a video.";
+      statusMessage.textContent = "Settings JSON downloaded. It does not contain a video or access code.";
     }
 
     applyMotionSettings();
+
+    accessForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const accessCode = accessCodeInput.value.trim();
+      if (!accessCode) {
+        accessStatus.textContent = "Enter the private access code from your Vercel settings.";
+        return;
+      }
+      if (isGitHubPagesOrLocalFile()) {
+        accessStatus.textContent = "This GitHub Pages/local URL cannot run the secure API. Deploy this project to Vercel first.";
+        return;
+      }
+
+      accessSubmit.disabled = true;
+      accessStatus.textContent = "Checking the private Vercel backend...";
+      try {
+        await sendApiRequest({ action: "check" }, accessCode);
+        window.sessionStorage.setItem(accessCodeStorageKey, accessCode);
+        setAccessUnlocked(true);
+        accessStatus.textContent = "Access verified for this browser tab. Each generation may use paid fal.ai credits.";
+        statusMessage.textContent = "Ready. Choose your settings, confirm billing, and generate a video.";
+      } catch (error) {
+        accessStatus.textContent = error.message;
+      } finally {
+        accessSubmit.disabled = false;
+      }
+    });
+
+    lockButton.addEventListener("click", () => {
+      window.sessionStorage.removeItem(accessCodeStorageKey);
+      accessCodeInput.value = "";
+      setAccessUnlocked(false);
+      accessStatus.textContent = "Generator locked. The access code was removed from this tab.";
+      statusMessage.textContent = "Unlock the private backend to enable real generation.";
+      billingConsent.checked = false;
+    });
+
+    const savedAccessCode = window.sessionStorage.getItem(accessCodeStorageKey);
+    if (savedAccessCode && !isGitHubPagesOrLocalFile()) {
+      accessCodeInput.value = savedAccessCode;
+      sendApiRequest({ action: "check" }, savedAccessCode)
+        .then(() => {
+          setAccessUnlocked(true);
+          accessStatus.textContent = "Access verified for this browser tab. Each generation may use paid fal.ai credits.";
+          statusMessage.textContent = "Ready. Choose your settings, confirm billing, and generate a video.";
+        })
+        .catch((error) => {
+          expireAccessCode();
+          accessStatus.textContent = error.message;
+        });
+    } else if (savedAccessCode) {
+      window.sessionStorage.removeItem(accessCodeStorageKey);
+    }
 
     document.querySelectorAll(".preset").forEach((button) => {
       button.addEventListener("click", () => {
@@ -1178,7 +1451,7 @@
         return;
       }
       if (!file.type.startsWith("image/")) {
-        statusMessage.textContent = "Choose an image file to use it as a local reference.";
+        statusMessage.textContent = "Choose an image file to use it as a local preview reference.";
         referenceFile.value = "";
         return;
       }
@@ -1190,7 +1463,7 @@
       referenceImage.alt = `Local reference image: ${file.name}`;
       referenceName.textContent = file.name;
       referenceCard.hidden = false;
-      statusMessage.textContent = "Image selected locally. It is not uploaded or sent to a service.";
+      statusMessage.textContent = "Image selected locally. Text-to-video will not upload or use it.";
     });
 
     document.getElementById("remove-reference").addEventListener("click", () => {
@@ -1205,7 +1478,37 @@
       statusMessage.textContent = "Local reference removed.";
     });
 
-    form.addEventListener("submit", (event) => {
+    function wait(milliseconds) {
+      return new Promise((resolve) => window.setTimeout(resolve, milliseconds));
+    }
+
+    async function pollForVideo(job, accessCode) {
+      const maxAttempts = 120;
+      for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
+        await wait(3000);
+        const status = await sendApiRequest({
+          action: "status",
+          requestId: job.requestId,
+          statusUrl: job.statusUrl,
+          responseUrl: job.responseUrl
+        }, accessCode);
+        if (status.status === "IN_QUEUE") {
+          const position = Number.isInteger(status.queuePosition) ? ` Position in queue: ${status.queuePosition}.` : "";
+          statusMessage.textContent = `Your video is waiting in the provider queue.${position}`;
+        } else if (status.status === "IN_PROGRESS") {
+          statusMessage.textContent = "Your video is rendering. This may take a few minutes.";
+        } else if (status.status === "FAILED") {
+          throw new Error(status.error || "The provider could not generate this video.");
+        } else if (status.status === "COMPLETED") {
+          return status;
+        } else {
+          throw new Error("The provider returned an unsupported job status.");
+        }
+      }
+      throw new Error("Generation is still running. Keep this page open and try again later.");
+    }
+
+    form.addEventListener("submit", async (event) => {
       event.preventDefault();
       const prompt = promptInput.value.trim();
       if (!prompt) {
@@ -1214,15 +1517,58 @@
         return;
       }
 
+      const accessCode = window.sessionStorage.getItem(accessCodeStorageKey);
+      if (!accessCode) {
+        statusMessage.textContent = "Unlock the private backend before generating.";
+        accessCodeInput.focus();
+        return;
+      }
+
       const settings = collectSettings();
       if (!settings) {
         return;
       }
 
-      sceneCaption.textContent = prompt;
-      outputTitle.textContent = `${lookSelect.options[lookSelect.selectedIndex].text} concept`;
-      outputDescription.textContent = `Demo settings · ${settings.durationSeconds}s · ${settings.frameRateFps} FPS · ${cameraMotionSelect.options[cameraMotionSelect.selectedIndex].text}`;
-      statusMessage.textContent = "Demo settings updated. The sample artwork is fixed; no AI video was generated.";
+      const originalButtonText = generateButton.textContent;
+      generateButton.disabled = true;
+      generateButton.textContent = "Submitting video...";
+      form.setAttribute("aria-busy", "true");
+      statusMessage.textContent = "Sending your prompt to fal.ai...";
+      try {
+        const submitted = await sendApiRequest({ action: "generate", ...settings }, accessCode);
+        if (!submitted.requestId) {
+          throw new Error("The provider did not return a job ID.");
+        }
+
+        statusMessage.textContent = "Video job accepted. Waiting for the render to finish...";
+        generateButton.textContent = "Rendering video...";
+        const result = await pollForVideo(submitted, accessCode);
+        const videoUrl = new URL(result.videoUrl);
+        if (videoUrl.protocol !== "https:") {
+          throw new Error("The provider returned an invalid video link.");
+        }
+
+        generatedVideo.src = videoUrl.href;
+        generatedVideo.hidden = false;
+        previewFrame.classList.add("has-video");
+        previewBadge.textContent = "AI generated";
+        sceneCaption.textContent = prompt;
+        outputTitle.textContent = "Seedance 2.0 Fast";
+        outputDescription.textContent = `${settings.durationSeconds}s · ${settings.resolution} · ${settings.aspectRatio} · seed ${result.seed ?? settings.seed}`;
+        ratioChip.textContent = settings.aspectRatio;
+        downloadVideo.href = videoUrl.href;
+        downloadVideo.hidden = false;
+        statusMessage.textContent = "Your AI video is ready. Use the player controls or open the video link.";
+      } catch (error) {
+        if (error.status === 401) {
+          expireAccessCode();
+        }
+        statusMessage.textContent = error.message || "Video generation failed. Check your Vercel deployment and fal.ai account.";
+      } finally {
+        form.removeAttribute("aria-busy");
+        generateButton.textContent = originalButtonText;
+        generateButton.disabled = !window.sessionStorage.getItem(accessCodeStorageKey);
+      }
     });
   </script>
 </body>
