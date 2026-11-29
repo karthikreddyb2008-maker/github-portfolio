@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <Portfolio>My Developer Portfolio</Portfolio>
+  <title>Karthik Reddy | Developer Portfolio</title>
+  <meta name="description" content="Explore Karthik Reddy's skills, projects, and contact information." />
   <style>
     :root {
       --bg: #0f172a;
@@ -209,6 +210,23 @@
       border-top: 1px solid #334155;
       font-size: 0.9rem;
     }
+
+    @media (max-width: 600px) {
+      nav {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 0.75rem;
+      }
+
+      nav ul {
+        flex-wrap: wrap;
+        gap: 0.75rem 1rem;
+      }
+
+      .hero h1 {
+        font-size: 2.4rem;
+      }
+    }
   </style>
 </head>
 <body>
@@ -226,7 +244,7 @@
 
   <!-- Hero Section -->
   <section class="hero">
-    <h1>Hi, I'm <span>Your Name</span></h1>
+    <h1>Hi, I'm <span>Karthik Reddy</span></h1>
     <p>A passionate Software Developer building clean, responsive web applications and open-source tools.</p>
     <a href="#github-projects" class="btn">View My GitHub Work</a>
   </section>
@@ -235,7 +253,7 @@
   <section id="about">
     <h2>About Me</h2>
     <p style="color: var(--muted);">
-      I specialize in front-end and back-end development, turning complex problems into simple, intuitive digital experiences. Below is a live feed of my latest repositories pulled directly from GitHub.
+      I build responsive web experiences and explore new technologies. Below are my latest public repositories, loaded directly from GitHub.
     </p>
   </section>
 
@@ -266,55 +284,66 @@
     <p style="color: var(--muted);">Feel free to reach out for collaborations, freelance work, or full-time opportunities.</p>
     <div class="contact-links">
       <a href="mailto:karthikreddyb2008@gmail.com">Email Me</a>
-      <a id="github-profile-link" href="https://github.com/karthikreddyb2008-maker/github-portfolio.git" target="_blank" rel="noopener">GitHub Profile</a>
-      <a href="https://linkedin.com" target="_blank" rel="noopener">LinkedIn</a>
+      <a id="github-profile-link" href="https://github.com/karthikreddyb2008-maker" target="_blank" rel="noopener noreferrer">GitHub Profile</a>
     </div>
   </section>
 
   <footer>
-    <p>&copy; 2026 Your Name. Hosted on GitHub Pages.</p>
+    <p>&copy; 2026 Karthik Reddy. Hosted on GitHub Pages.</p>
   </footer>
 
   <!-- Script to Fetch GitHub Repositories -->
   <script>
-    const githubUsername = "karthikreddyb2008-maker"; // <-- Replace with your GitHub username
+    const githubUsername = "karthikreddyb2008-maker";
     const repoContainer = document.getElementById("repo-container");
     const profileLink = document.getElementById("github-profile-link");
 
-    if (githubUsername !== "karthikreddyb2008-maker") {
-      profileLink.href = `https://github.com/karthikreddyb2008-maker/github-portfolio.git{githubUsername}`;
-    }
+    profileLink.href = `https://github.com/${githubUsername}`;
 
     async function fetchGitHubRepos() {
-      if (githubUsername === "karthikreddyb2008-maker") {
-        repoContainer.innerHTML = `<p style="color: #f87171;">Please replace <strong>karthikreddyb2008-maker</strong> in the HTML script to load your repositories.</p>`;
-        return;
-      }
-
       try {
-        const response = await fetch(`https://github.com/karthikreddyb2008-maker/github-portfolio.git{githubUsername}/repos?sort=updated&per_page=6`);
-        if (!response.ok) throw new Error("User not found");
-        
-        const repos = await response.json();
-        repoContainer.innerHTML = "";
+        const response = await fetch(
+          `https://api.github.com/users/${encodeURIComponent(githubUsername)}/repos?sort=updated&per_page=6`
+        );
+        if (!response.ok) {
+          throw new Error(`GitHub API request failed with status ${response.status}.`);
+        }
 
+        const repos = await response.json();
+        if (!Array.isArray(repos)) {
+          throw new Error("GitHub returned an unexpected repository list.");
+        }
+
+        const cards = document.createDocumentFragment();
         repos.forEach(repo => {
           const card = document.createElement("div");
           card.className = "project-card";
-          card.innerHTML = `
-            <div>
-              <h3>${repo.name}</h3>
-              <p>${repo.description || "No description provided for this repository."}</p>
-            </div>
-            <div class="project-meta">
-              <span>${repo.language || "Code"} &bull; &#9733; ${repo.stargazers_count}</span>
-              <a href="${repo.html_url}" target="_blank" rel="noopener">Source &rarr;</a>
-            </div>
-          `;
-          repoContainer.appendChild(card);
+          const details = document.createElement("div");
+          const title = document.createElement("h3");
+          title.textContent = repo.name;
+          const description = document.createElement("p");
+          description.textContent = repo.description || "No description provided for this repository.";
+          details.append(title, description);
+
+          const meta = document.createElement("div");
+          meta.className = "project-meta";
+          const language = document.createElement("span");
+          language.textContent = `${repo.language || "Code"} • ★ ${repo.stargazers_count}`;
+          const source = document.createElement("a");
+          source.href = repo.html_url;
+          source.target = "_blank";
+          source.rel = "noopener noreferrer";
+          source.textContent = "Source →";
+          meta.append(language, source);
+
+          card.append(details, meta);
+          cards.appendChild(card);
         });
+
+        repoContainer.replaceChildren(cards);
       } catch (error) {
-        repoContainer.innerHTML = `<p style="color: #f87171;">Unable to load GitHub repositories. Check your username or internet connection.</p>`;
+        console.error("Unable to load GitHub repositories:", error);
+        repoContainer.textContent = "Unable to load repositories right now. Visit my GitHub profile to see my projects.";
       }
     }
 
