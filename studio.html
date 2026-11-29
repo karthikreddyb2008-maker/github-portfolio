@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="A free, browser-only concept studio by Karthik Reddy. Explore prompts and visual directions without a purchase flow." />
+  <title>Frame Lab | Karthik Reddy</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --background: #111512;
+      --panel: #191e1a;
+      --panel-raised: #202620;
+      --text: #f1f1e9;
+      --muted: #a4aca0;
+      --line: rgba(235, 241, 225, 0.12);
+      --lime: #d7ff70;
+      --orange: #ff9a67;
+      --radius: 1.2rem;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 80% 0%, rgba(119, 144, 80, 0.14), transparent 34rem),
+        var(--background);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.55;
+    }
+
+    button,
+    textarea,
+    select {
+      font: inherit;
+    }
+
+    button,
+    a,
+    select,
+    input {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    a:focus-visible,
+    button:focus-visible,
+    textarea:focus-visible,
+    select:focus-visible,
+    input:focus-visible + .upload-zone {
+      outline: 2px solid var(--lime);
+      outline-offset: 3px;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1rem max(5vw, calc((100vw - 1440px) / 2));
+      border-bottom: 1px solid var(--line);
+      background: rgba(17, 21, 18, 0.82);
+      backdrop-filter: blur(16px);
+    }
+
+    .wordmark {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+      color: var(--text);
+      font-size: 0.94rem;
+      font-weight: 750;
+      letter-spacing: 0.08em;
+      text-decoration: none;
+      text-transform: uppercase;
+    }
+
+    .wordmark-mark {
+      display: grid;
+      width: 2.4rem;
+      aspect-ratio: 1;
+      place-items: center;
+      border-radius: 0.8rem;
+      background: var(--lime);
+      color: #14190e;
+      font-size: 0.82rem;
+      letter-spacing: 0;
+    }
+
+    .topbar-note,
+    .back-link {
+      color: var(--muted);
+      font-size: 0.88rem;
+      text-decoration: none;
+    }
+
+    .back-link:hover {
+      color: var(--lime);
+    }
+
+    main {
+      width: min(1440px, 100%);
+      margin: 0 auto;
+      padding: 3.25rem 5vw 4rem;
+    }
+
+    .workspace-heading {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 2rem;
+      margin-bottom: 1.7rem;
+    }
+
+    .eyebrow {
+      margin: 0 0 0.6rem;
+      color: var(--lime);
+      font-size: 0.73rem;
+      font-weight: 750;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+    }
+
+    h1,
+    h2,
+    p {
+      margin-top: 0;
+    }
+
+    h1 {
+      margin-bottom: 0.55rem;
+      font-size: clamp(2.4rem, 5vw, 4rem);
+      letter-spacing: -0.065em;
+      line-height: 1;
+    }
+
+    .heading-copy {
+      max-width: 610px;
+      margin-bottom: 0;
+      color: var(--muted);
+    }
+
+    .prototype-note {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.85rem;
+      margin-bottom: 1.3rem;
+      padding: 0.9rem 1rem;
+      border: 1px solid rgba(215, 255, 112, 0.22);
+      border-radius: 0.9rem;
+      background: rgba(215, 255, 112, 0.055);
+      color: #d4dacb;
+      font-size: 0.88rem;
+    }
+
+    .prototype-note p {
+      margin: 0;
+    }
+
+    .note-mark {
+      display: grid;
+      flex: 0 0 1.35rem;
+      height: 1.35rem;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--lime);
+      color: #14190e;
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+
+    .studio-grid {
+      display: grid;
+      grid-template-columns: minmax(290px, 370px) minmax(0, 1fr);
+      align-items: stretch;
+      gap: 1.25rem;
+    }
+
+    .controls,
+    .preview-card {
+      min-width: 0;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel);
+    }
+
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+      padding: 1.35rem;
+    }
+
+    .panel-heading {
+      margin-bottom: 0.1rem;
+    }
+
+    .panel-heading h2 {
+      margin-bottom: 0.2rem;
+      font-size: 1.13rem;
+      letter-spacing: -0.02em;
+    }
+
+    .panel-heading p,
+    .field-hint {
+      margin-bottom: 0;
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    .field-label {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.8rem;
+      margin-bottom: 0.5rem;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .field-label span {
+      color: var(--muted);
+      font-size: 0.75rem;
+      font-weight: 450;
+    }
+
+    .prompt-box {
+      width: 100%;
+      min-height: 148px;
+      resize: vertical;
+      padding: 0.85rem 0.9rem;
+      border: 1px solid var(--line);
+      border-radius: 0.85rem;
+      background: #111512;
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    .prompt-box::placeholder {
+      color: #788075;
+    }
+
+    .prompt-presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-top: 0.6rem;
+    }
+
+    .preset {
+      padding: 0.38rem 0.65rem;
+      border: 1px solid var(--line);
+      border-radius: 99px;
+      background: transparent;
+      color: #c8cec2;
+      cursor: pointer;
+      font-size: 0.74rem;
+    }
+
+    .preset:hover {
+      border-color: rgba(215, 255, 112, 0.55);
+      color: var(--lime);
+    }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      clip-path: inset(50%);
+    }
+
+    .upload-zone {
+      display: grid;
+      min-height: 78px;
+      place-items: center;
+      padding: 0.75rem;
+      border: 1px dashed rgba(235, 241, 225, 0.25);
+      border-radius: 0.85rem;
+      color: #d9ddd4;
+      cursor: pointer;
+      font-size: 0.82rem;
+      text-align: center;
+      transition: border-color 160ms ease, background 160ms ease;
+    }
+
+    .upload-zone:hover {
+      border-color: var(--lime);
+      background: rgba(215, 255, 112, 0.035);
+    }
+
+    .reference-card {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      margin-top: 0.65rem;
+      padding: 0.55rem;
+      border: 1px solid var(--line);
+      border-radius: 0.75rem;
+      background: var(--panel-raised);
+    }
+
+    .reference-card img {
+      width: 3.2rem;
+      height: 3.2rem;
+      border-radius: 0.5rem;
+      object-fit: cover;
+    }
+
+    .reference-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .reference-name {
+      display: block;
+      overflow: hidden;
+      color: var(--text);
+      font-size: 0.78rem;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .remove-reference {
+      margin-top: 0.2rem;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 0.74rem;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    .remove-reference:hover {
+      color: var(--orange);
+    }
+
+    .select-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.7rem;
+    }
+
+    .select-field label {
+      display: block;
+      margin-bottom: 0.42rem;
+      color: #dce1d7;
+      font-size: 0.78rem;
+      font-weight: 650;
+    }
+
+    .select-field select {
+      width: 100%;
+      min-height: 2.65rem;
+      padding: 0.55rem 0.6rem;
+      border: 1px solid var(--line);
+      border-radius: 0.7rem;
+      background: #111512;
+      color: var(--text);
+    }
+
+    .create-button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      min-height: 3.1rem;
+      margin-top: auto;
+      padding: 0.75rem 1rem;
+      border: 0;
+      border-radius: 0.85rem;
+      background: var(--lime);
+      color: #151a10;
+      cursor: pointer;
+      font-weight: 800;
+      transition: transform 160ms ease, filter 160ms ease;
+    }
+
+    .create-button:hover {
+      filter: brightness(1.05);
+      transform: translateY(-1px);
+    }
+
+    .create-button:active {
+      transform: translateY(0);
+    }
+
+    .status-message {
+      min-height: 2.5em;
+      margin: -0.75rem 0 0;
+      color: var(--muted);
+      font-size: 0.76rem;
+    }
+
+    .preview-card {
+      display: flex;
+      min-height: 560px;
+      flex-direction: column;
+      padding: 1rem;
+    }
+
+    .preview-header,
+    .preview-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .preview-header {
+      padding: 0.2rem 0.25rem 0.9rem;
+    }
+
+    .preview-header strong {
+      font-size: 0.88rem;
+    }
+
+    .preview-badge {
+      padding: 0.32rem 0.6rem;
+      border: 1px solid var(--line);
+      border-radius: 99px;
+      color: var(--muted);
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .preview-stage {
+      display: grid;
+      flex: 1;
+      min-height: 410px;
+      place-items: center;
+      overflow: hidden;
+      padding: 1rem;
+      border: 1px solid var(--line);
+      border-radius: 0.95rem;
+      background:
+        radial-gradient(ellipse at center, rgba(48, 57, 48, 0.52), transparent 66%),
+        #121713;
+    }
+
+    .preview-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 0.65rem;
+      background: #28312a;
+      box-shadow: 0 22px 65px rgba(0, 0, 0, 0.34);
+    }
+
+    .preview-frame.is-square {
+      width: min(100%, 520px);
+      aspect-ratio: 1;
+    }
+
+    .preview-frame.is-portrait {
+      width: min(100%, 340px);
+      aspect-ratio: 9 / 16;
+    }
+
+    .sample-art {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      animation: scene-drift 18s ease-in-out infinite alternate;
+      inset: 0;
+    }
+
+    .preview-frame[data-look="noir"] .sample-art {
+      filter: grayscale(0.82) contrast(1.12);
+    }
+
+    .preview-frame[data-look="dream"] .sample-art {
+      filter: saturate(0.78) brightness(1.11);
+    }
+
+    .preview-frame[data-look="film"] .sample-art {
+      filter: sepia(0.18) saturate(0.9) contrast(1.08);
+    }
+
+    .preview-frame[data-look="vivid"] .sample-art {
+      filter: saturate(1.35);
+    }
+
+    .scene-vignette {
+      position: absolute;
+      z-index: 1;
+      background: linear-gradient(180deg, rgba(10, 14, 11, 0.26), transparent 35%, transparent 58%, rgba(10, 14, 11, 0.58));
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .scene-label,
+    .scene-caption {
+      position: absolute;
+      z-index: 2;
+      left: 1rem;
+      color: #f2f1e9;
+      text-shadow: 0 1px 9px rgba(0, 0, 0, 0.5);
+    }
+
+    .scene-label {
+      top: 0.85rem;
+      font-size: 0.63rem;
+      font-weight: 750;
+      letter-spacing: 0.13em;
+    }
+
+    .scene-caption {
+      right: 1rem;
+      bottom: 0.85rem;
+      overflow: hidden;
+      font-size: clamp(0.84rem, 1.5vw, 1.1rem);
+      font-weight: 650;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .preview-footer {
+      padding: 0.95rem 0.2rem 0.15rem;
+    }
+
+    .preview-footer p {
+      margin: 0;
+    }
+
+    .output-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .output-description {
+      margin-top: 0.15rem !important;
+      color: var(--muted);
+      font-size: 0.75rem;
+    }
+
+    .ratio-chip {
+      flex: 0 0 auto;
+      padding: 0.36rem 0.6rem;
+      border: 1px solid var(--line);
+      border-radius: 0.55rem;
+      color: #dce1d7;
+      font-size: 0.73rem;
+    }
+
+    .page-footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-top: 1.4rem;
+      color: var(--muted);
+      font-size: 0.76rem;
+    }
+
+    .page-footer a {
+      color: var(--muted);
+      text-decoration: none;
+    }
+
+    .page-footer a:hover {
+      color: var(--lime);
+    }
+
+    @keyframes scene-drift {
+      from {
+        transform: scale(1.02) translateX(-0.4%);
+      }
+
+      to {
+        transform: scale(1.08) translateX(0.4%);
+      }
+    }
+
+    @media (max-width: 900px) {
+      .studio-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .controls {
+        order: 1;
+      }
+
+      .preview-card {
+        min-height: 500px;
+        order: 2;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .topbar {
+        padding: 0.85rem 5vw;
+      }
+
+      .topbar-note {
+        display: none;
+      }
+
+      main {
+        padding: 2.4rem 5vw 3rem;
+      }
+
+      .workspace-heading {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 1rem;
+      }
+
+      .controls {
+        padding: 1rem;
+      }
+
+      .preview-card {
+        min-height: 380px;
+        padding: 0.7rem;
+      }
+
+      .preview-stage {
+        min-height: 260px;
+        padding: 0.6rem;
+      }
+
+      .scene-label,
+      .scene-caption {
+        left: 0.65rem;
+      }
+
+      .scene-caption {
+        right: 0.65rem;
+        bottom: 0.65rem;
+      }
+
+      .page-footer {
+        flex-direction: column;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="wordmark" href="index.html" aria-label="Karthik Reddy portfolio">
+      <span class="wordmark-mark" aria-hidden="true">F</span>
+      <span>Frame Lab</span>
+    </a>
+    <span class="topbar-note">A visual playground by Karthik Reddy</span>
+    <a class="back-link" href="index.html">Back to portfolio</a>
+  </header>
+
+  <main>
+    <section class="workspace-heading" aria-labelledby="page-title">
+      <div>
+        <p class="eyebrow">Concept playground · No account needed</p>
+        <h1 id="page-title">Frame a new idea.</h1>
+        <p class="heading-copy">Shape a scene with a prompt, a visual direction, and a frame. Keep experimenting without a checkout screen or usage counter.</p>
+      </div>
+    </section>
+
+    <aside class="prototype-note" aria-label="Demo information">
+      <span class="note-mark" aria-hidden="true">i</span>
+      <p><strong>Browser-only demo:</strong> this page makes an illustrative concept preview, not an AI-generated video. It has no purchase flow, usage cap, or external AI service. Images you choose stay on this device.</p>
+    </aside>
+
+    <div class="studio-grid">
+      <form class="controls" id="concept-form">
+        <div class="panel-heading">
+          <h2>Build a concept</h2>
+          <p>Try a prompt and tune the frame.</p>
+        </div>
+
+        <div>
+          <label class="field-label" for="scene-prompt">Describe your scene</label>
+          <textarea class="prompt-box" id="scene-prompt" placeholder="A tiny cabin above a quiet sea at sunrise, soft mist, warm window light..." required></textarea>
+          <div class="prompt-presets" aria-label="Prompt examples">
+            <button class="preset" type="button" data-prompt="A quiet coastal road at sunrise, soft mist over the water, warm film colors">Coastal dawn</button>
+            <button class="preset" type="button" data-prompt="A small glass greenhouse in a rainy city, reflections, moody evening light">Rainy city</button>
+            <button class="preset" type="button" data-prompt="A mountain observatory under a clear night sky, slow clouds, silver moonlight">Moonlit peaks</button>
+          </div>
+        </div>
+
+        <div>
+          <p class="field-label"><span>Reference image</span><span>Optional · stays on device</span></p>
+          <input class="visually-hidden" id="reference-file" type="file" accept="image/*" />
+          <label class="upload-zone" for="reference-file">Choose an image from this device</label>
+          <div class="reference-card" id="reference-card" hidden>
+            <img id="reference-image" alt="" />
+            <div class="reference-info">
+              <span class="reference-name" id="reference-name"></span>
+              <button class="remove-reference" id="remove-reference" type="button">Remove image</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="select-row">
+          <div class="select-field">
+            <label for="aspect-ratio">Frame</label>
+            <select id="aspect-ratio">
+              <option value="16:9">Wide · 16:9</option>
+              <option value="9:16">Portrait · 9:16</option>
+              <option value="1:1">Square · 1:1</option>
+            </select>
+          </div>
+          <div class="select-field">
+            <label for="visual-look">Visual mood</label>
+            <select id="visual-look">
+              <option value="film">Warm film</option>
+              <option value="dream">Soft dream</option>
+              <option value="noir">Monochrome</option>
+              <option value="vivid">Vivid color</option>
+            </select>
+          </div>
+        </div>
+
+        <button class="create-button" type="submit">Create demo preview <span aria-hidden="true">↗</span></button>
+        <p class="status-message" id="status-message" role="status" aria-live="polite">Your prompt changes the concept label. No video is rendered or downloaded.</p>
+      </form>
+
+      <section class="preview-card" aria-labelledby="preview-title">
+        <div class="preview-header">
+          <strong id="preview-title">Scene preview</strong>
+          <span class="preview-badge">Sample artwork</span>
+        </div>
+
+        <div class="preview-stage">
+          <div class="preview-frame" id="preview-frame" data-look="film" role="img" aria-label="Illustrative mountain landscape sample artwork">
+            <svg class="sample-art" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+              <defs>
+                <linearGradient id="sky" x1="0" x2="0" y1="0" y2="1">
+                  <stop offset="0" stop-color="#293b3b" />
+                  <stop offset="0.55" stop-color="#b47155" />
+                  <stop offset="1" stop-color="#f0bd83" />
+                </linearGradient>
+                <linearGradient id="water" x1="0" x2="0" y1="0" y2="1">
+                  <stop offset="0" stop-color="#d38c68" />
+                  <stop offset="1" stop-color="#304a49" />
+                </linearGradient>
+                <linearGradient id="mountain" x1="0" x2="1" y1="0" y2="1">
+                  <stop offset="0" stop-color="#718174" />
+                  <stop offset="1" stop-color="#273b38" />
+                </linearGradient>
+              </defs>
+              <rect width="1280" height="720" fill="url(#sky)" />
+              <circle cx="912" cy="247" r="82" fill="#ffd7a1" opacity="0.88" />
+              <path d="M0 413 180 248l111 110 167-184 210 234 165-189 202 220 119-121 126 116v286H0Z" fill="url(#mountain)" />
+              <path d="m291 358 167-184 94 105-76-37-49 57-45-24Z" fill="#e1c4a4" opacity="0.84" />
+              <path d="m668 409 165-190 123 134-110-58-55 54-45-27Z" fill="#d9c0a3" opacity="0.64" />
+              <path d="M0 463q170-35 340 0t340 0 340 0 260 0v257H0Z" fill="url(#water)" />
+              <path d="M760 481h310M815 508h242M704 544h392M175 590h260M474 629h398" stroke="#f4c38f" stroke-linecap="round" stroke-width="5" opacity="0.4" />
+              <path d="M0 507q220-28 388 4t365 2 527-1" fill="none" stroke="#f4d0a6" stroke-width="3" opacity="0.32" />
+              <path d="M0 677q147-51 260 4t195-5 245 14 223-9 357 15v24H0Z" fill="#1c2a28" opacity="0.9" />
+              <circle cx="178" cy="205" r="2" fill="#fff3dc" opacity="0.75" />
+              <circle cx="361" cy="129" r="2.5" fill="#fff3dc" opacity="0.7" />
+              <circle cx="1080" cy="156" r="2" fill="#fff3dc" opacity="0.7" />
+            </svg>
+            <div class="scene-vignette"></div>
+            <span class="scene-label">ILLUSTRATIVE SAMPLE · NOT GENERATED MEDIA</span>
+            <span class="scene-caption" id="scene-caption">A quiet place between day and night</span>
+          </div>
+        </div>
+
+        <div class="preview-footer">
+          <div>
+            <p class="output-title" id="output-title">Landscape study</p>
+            <p class="output-description" id="output-description">Starter artwork · browser-only concept</p>
+          </div>
+          <span class="ratio-chip" id="ratio-chip">16:9</span>
+        </div>
+      </section>
+    </div>
+
+    <footer class="page-footer">
+      <span>Frame Lab is an original student demo by Karthik Reddy.</span>
+      <a href="index.html">Return to portfolio</a>
+    </footer>
+  </main>
+
+  <script>
+    const form = document.getElementById("concept-form");
+    const promptInput = document.getElementById("scene-prompt");
+    const aspectSelect = document.getElementById("aspect-ratio");
+    const lookSelect = document.getElementById("visual-look");
+    const previewFrame = document.getElementById("preview-frame");
+    const statusMessage = document.getElementById("status-message");
+    const outputTitle = document.getElementById("output-title");
+    const outputDescription = document.getElementById("output-description");
+    const sceneCaption = document.getElementById("scene-caption");
+    const ratioChip = document.getElementById("ratio-chip");
+    const referenceFile = document.getElementById("reference-file");
+    const referenceCard = document.getElementById("reference-card");
+    const referenceImage = document.getElementById("reference-image");
+    const referenceName = document.getElementById("reference-name");
+    let referenceUrl = "";
+
+    document.querySelectorAll(".preset").forEach((button) => {
+      button.addEventListener("click", () => {
+        promptInput.value = button.dataset.prompt;
+        promptInput.focus();
+      });
+    });
+
+    aspectSelect.addEventListener("change", () => {
+      previewFrame.classList.remove("is-square", "is-portrait");
+      if (aspectSelect.value === "1:1") {
+        previewFrame.classList.add("is-square");
+      } else if (aspectSelect.value === "9:16") {
+        previewFrame.classList.add("is-portrait");
+      }
+      ratioChip.textContent = aspectSelect.value;
+    });
+
+    lookSelect.addEventListener("change", () => {
+      previewFrame.dataset.look = lookSelect.value;
+    });
+
+    referenceFile.addEventListener("change", () => {
+      const file = referenceFile.files && referenceFile.files[0];
+      if (!file) {
+        return;
+      }
+      if (!file.type.startsWith("image/")) {
+        statusMessage.textContent = "Choose an image file to use it as a local reference.";
+        referenceFile.value = "";
+        return;
+      }
+      if (referenceUrl) {
+        URL.revokeObjectURL(referenceUrl);
+      }
+      referenceUrl = URL.createObjectURL(file);
+      referenceImage.src = referenceUrl;
+      referenceImage.alt = `Local reference image: ${file.name}`;
+      referenceName.textContent = file.name;
+      referenceCard.hidden = false;
+      statusMessage.textContent = "Image selected locally. It is not uploaded or sent to a service.";
+    });
+
+    document.getElementById("remove-reference").addEventListener("click", () => {
+      if (referenceUrl) {
+        URL.revokeObjectURL(referenceUrl);
+        referenceUrl = "";
+      }
+      referenceImage.removeAttribute("src");
+      referenceName.textContent = "";
+      referenceCard.hidden = true;
+      referenceFile.value = "";
+      statusMessage.textContent = "Local reference removed.";
+    });
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const prompt = promptInput.value.trim();
+      if (!prompt) {
+        statusMessage.textContent = "Write a scene description first.";
+        promptInput.focus();
+        return;
+      }
+
+      sceneCaption.textContent = prompt;
+      outputTitle.textContent = `${lookSelect.options[lookSelect.selectedIndex].text} concept`;
+      outputDescription.textContent = "Illustrative sample artwork · no AI video was generated";
+      statusMessage.textContent = "Demo preview updated. This page does not generate or download video.";
+    });
+  </script>
+</body>
+</html>
