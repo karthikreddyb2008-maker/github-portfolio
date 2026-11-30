@@ -1000,22 +1000,24 @@
   <main>
     <section class="workspace-heading" aria-labelledby="page-title">
       <div>
-        <p class="eyebrow">Private text-to-video studio</p>
+        <p class="eyebrow" id="studio-eyebrow">Private text-to-video studio</p>
         <h1 id="page-title">Bring your prompt to life.</h1>
-        <p class="heading-copy">Generate a real video with fal.ai Seedance 2.0 Fast. Keep your API key on the server and your access code private.</p>
+        <p class="heading-copy" id="heading-copy">Generate a real video with fal.ai Seedance 2.0 Fast. Keep your API key on the server and your access code private.</p>
       </div>
     </section>
 
-    <aside class="prototype-note" aria-label="Generation and billing information">
+    <aside class="prototype-note" id="provider-note" aria-label="Generation and billing information">
       <span class="note-mark" aria-hidden="true">i</span>
       <p><strong>Real generation uses fal.ai credits.</strong> The current docs list Seedance 2.0 Fast 720p at about $0.2419 per second (roughly $1.45 for 6 seconds); prices can change. GitHub Pages cannot run the secure backend, so deploy this project to Vercel and add the two server-side secrets before generating.</p>
     </aside>
 
-    <section class="access-card" aria-labelledby="access-heading">
+    <section class="access-card" id="access-card" aria-labelledby="access-heading">
       <div>
-        <span class="preview-badge">Private access</span>
+        <span class="preview-badge" id="access-badge">Private access</span>
         <h2 id="access-heading">Unlock your generator</h2>
-        <p>Enter the access code stored in your Vercel environment settings. It is kept in this browser tab only.</p>
+        <p id="access-description">Enter the access code stored in your Vercel environment settings. It is kept in this browser tab only.</p>
+        <a id="local-engine-link" href="http://127.0.0.1:1234/" hidden>Open the local GPU studio</a>
+        <a id="local-setup-link" href="https://github.com/karthikreddyb2008-maker/github-portfolio#free-local-video-generation" hidden>Free local setup instructions</a>
       </div>
       <form class="access-form" id="access-form">
         <label for="access-code">Private access code</label>
@@ -1124,7 +1126,7 @@
               </div>
             </div>
 
-            <label class="billing-consent">
+            <label class="billing-consent" id="audio-setting">
               <input id="generate-audio" type="checkbox" />
               <span>Generate synchronized audio. fal.ai currently lists the same per-second price with or without audio.</span>
             </label>
@@ -1145,7 +1147,7 @@
           </div>
         </details>
 
-        <label class="billing-consent">
+        <label class="billing-consent" id="billing-consent-row">
           <input id="billing-consent" type="checkbox" required />
           <span>I understand that generating a video sends a billable request to fal.ai.</span>
         </label>
@@ -1258,12 +1260,116 @@
     const referenceName = document.getElementById("reference-name");
     const accessCodeStorageKey = "frame-lab-access-code";
     let referenceUrl = "";
+    let generatedVideoObjectUrl = "";
 
     function isGitHubPagesOrLocalFile() {
-      return window.location.protocol === "file:" || window.location.hostname.endsWith(".github.io");
+      const localHost = ["localhost", "127.0.0.1"].includes(window.location.hostname);
+      return window.location.protocol === "file:"
+        || window.location.hostname.endsWith(".github.io")
+        || (localHost && window.location.port !== "1234");
+    }
+
+    function isLocalGpuServer() {
+      return ["localhost", "127.0.0.1"].includes(window.location.hostname)
+        && window.location.port === "1234";
+    }
+
+    async function sendLocalApiRequest(payload) {
+      let response;
+      let result;
+      if (payload.action === "check") {
+        response = await fetch("/sdcpp/v1/models/status");
+      } else if (payload.action === "generate") {
+        response = await fetch("/sdcpp/v1/vid_gen", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(buildLocalVideoRequest(payload))
+        });
+      } else if (payload.action === "status") {
+        const pollUrl = new URL(payload.pollUrl, window.location.origin);
+        if (pollUrl.origin !== window.location.origin || !pollUrl.pathname.startsWith("/sdcpp/v1/jobs/")) {
+          throw new Error("The local video service returned an invalid job link.");
+        }
+        response = await fetch(pollUrl);
+      } else {
+        throw new Error("Unknown local video action.");
+      }
+
+      try {
+        result = await response.json();
+      } catch {
+        throw new Error("The local video service returned an unreadable response.");
+      }
+      if (!response.ok) {
+        const message = result.error && (result.error.message || result.error);
+        throw new Error(typeof message === "string" ? message : `The local video service returned ${response.status}.`);
+      }
+
+      if (payload.action === "check") {
+        if (result.configured === "empty") {
+          throw new Error("The local server has no model loaded. Close it and start it with start-local-video.ps1.");
+        }
+        if (result.configured !== "configured") {
+          throw new Error("The local video server returned an unknown model status.");
+        }
+        return { ready: true, model: "Wan2.1 1.3B · local" };
+      }
+
+      if (payload.action === "generate") {
+        return {
+          requestId: result.id,
+          pollUrl: result.poll_url,
+          seed: payload.seed
+        };
+      }
+
+      if (result.status === "failed") {
+        return { status: "FAILED", error: result.error && result.error.message };
+      }
+      if (result.status === "cancelled") {
+        return { status: "FAILED", error: "Local generation was cancelled." };
+      }
+      if (result.status === "queued") {
+        return { status: "IN_QUEUE", queuePosition: result.queue_position };
+      }
+      if (result.status === "generating") {
+        const stage = result.progress && result.progress.stage;
+        return { status: "IN_PROGRESS", stage };
+      }
+      if (result.status !== "completed") {
+        throw new Error(`The local video service returned an unsupported job status: ${result.status}.`);
+      }
+
+      const encodedVideo = result.result && result.result.b64_json;
+      const videoType = result.result && result.result.mime_type;
+      if (typeof encodedVideo !== "string" || videoType !== "video/webm") {
+        throw new Error("The local video service completed without a WebM result.");
+      }
+      const binaryVideo = window.atob(encodedVideo);
+      const videoBytes = new Uint8Array(binaryVideo.length);
+      for (let index = 0; index < binaryVideo.length; index += 1) {
+        videoBytes[index] = binaryVideo.charCodeAt(index);
+      }
+      const videoBlob = new Blob([videoBytes], { type: videoType });
+      return {
+        status: "COMPLETED",
+        videoUrl: URL.createObjectURL(videoBlob),
+        seed: payload.seed
+      };
     }
 
     async function sendApiRequest(payload, accessCode) {
+      if (isLocalGpuServer()) {
+        try {
+          return await sendLocalApiRequest(payload);
+        } catch (error) {
+          if (error instanceof TypeError) {
+            throw new Error("Could not reach the local GPU server. Keep its console open and try again.");
+          }
+          throw error;
+        }
+      }
+
       let response;
       try {
         response = await fetch("/api/video", {
@@ -1292,6 +1398,64 @@
       return result;
     }
 
+    function buildLocalVideoRequest(settings) {
+      const visualDirections = {
+        film: "warm cinematic film color, natural contrast",
+        dream: "soft dreamlike light, gentle highlights",
+        noir: "monochrome, dramatic shadows",
+        vivid: "vivid color, clear contrast"
+      };
+      const cameraDirections = {
+        "push-in": "a slow camera push-in",
+        "pull-out": "a slow camera pull-back",
+        "pan-left": "a smooth camera pan to the left",
+        "pan-right": "a smooth camera pan to the right",
+        orbit: "a gentle camera orbit around the subject",
+        static: "a locked-off static camera"
+      };
+      const strength = Number(settings.motionStrengthPercent);
+      const intensity = strength < 34 ? "subtle" : strength < 68 ? "moderate" : "strong";
+      const prompt = [
+        settings.prompt,
+        `Visual direction: ${visualDirections[settings.visualMood]}.`,
+        `Camera movement: ${cameraDirections[settings.cameraMotion]}, with ${intensity} motion.`
+      ].join(" ");
+      const dimensions = settings.aspectRatio === "9:16"
+        ? { width: 480, height: 832 }
+        : settings.aspectRatio === "1:1"
+          ? { width: 480, height: 480 }
+          : { width: 832, height: 480 };
+
+      return {
+        prompt,
+        negative_prompt: settings.negativePrompt,
+        clip_skip: -1,
+        ...dimensions,
+        seed: settings.seed,
+        video_frames: 33,
+        fps: 8,
+        sample_params: {
+          scheduler: "discrete",
+          sample_method: "euler",
+          sample_steps: 20,
+          flow_shift: 3,
+          guidance: { txt_cfg: 6 }
+        },
+        vae_tiling_params: {
+          enabled: true,
+          temporal_tiling: true,
+          tile_size_w: 0,
+          tile_size_h: 0,
+          target_overlap: 0.5,
+          rel_size_w: 0,
+          rel_size_h: 0,
+          extra_tiling_args: ""
+        },
+        output_format: "webm",
+        output_compression: 100
+      };
+    }
+
     function setAccessUnlocked(unlocked) {
       generateButton.disabled = !unlocked;
       billingConsent.disabled = !unlocked;
@@ -1301,8 +1465,53 @@
     }
 
     setAccessUnlocked(false);
-    if (isGitHubPagesOrLocalFile()) {
-      accessStatus.textContent = "This GitHub Pages/local URL cannot run the secure API. Deploy this project to Vercel first.";
+    if (isLocalGpuServer()) {
+      document.getElementById("studio-eyebrow").textContent = "Local GPU video studio";
+      document.getElementById("heading-copy").textContent = "Generate video on your own GPU with the open-source Wan2.1 1.3B model. No paid API key or access code.";
+      document.getElementById("provider-note").querySelector("p").innerHTML = "<strong>Local generation is experimental on this RTX 3050 6 GB laptop GPU.</strong> It uses CPU offload, quantized weights, 480p output, and a short clip; rendering can be slow or run out of memory.";
+      document.getElementById("access-badge").textContent = "Local GPU";
+      document.getElementById("access-heading").textContent = "Running on your PC";
+      document.getElementById("access-description").textContent = "The local model runs on this computer. Keep the local server window open while generating.";
+      document.getElementById("local-engine-link").hidden = true;
+      document.getElementById("local-setup-link").hidden = true;
+      accessForm.hidden = true;
+      billingConsent.required = false;
+      document.getElementById("billing-consent-row").hidden = true;
+      document.getElementById("audio-setting").hidden = true;
+      generateAudioInput.disabled = true;
+      resolutionSelect.value = "480p";
+      Array.from(resolutionSelect.options).forEach((option) => {
+        option.disabled = option.value !== "480p";
+      });
+      clipDurationSelect.value = "4";
+      Array.from(clipDurationSelect.options).forEach((option) => {
+        option.disabled = option.value !== "4";
+      });
+      lockButton.hidden = true;
+      statusMessage.textContent = "Checking the local Wan2.1 video server...";
+      sendApiRequest({ action: "check" }, "local")
+        .then(() => {
+          setAccessUnlocked(true);
+          lockButton.hidden = true;
+          statusMessage.textContent = "Ready for local generation. A four-second 480p clip is recommended for this GPU.";
+        })
+        .catch((error) => {
+          statusMessage.textContent = error.message || "Could not verify the local video server.";
+        });
+    } else if (isGitHubPagesOrLocalFile()) {
+      document.getElementById("studio-eyebrow").textContent = "Free local video generation";
+      document.getElementById("heading-copy").textContent = "Run the open-source video model on your NVIDIA GPU. GitHub Pages cannot use your computer's GPU directly.";
+      document.getElementById("provider-note").querySelector("p").innerHTML = "<strong>This hosted page cannot generate video on your PC.</strong> Run the local setup script from the repository, then use the local studio at http://127.0.0.1:1234. The experimental model may be slow or run out of memory on a 6 GB GPU.";
+      document.getElementById("access-badge").textContent = "Local setup";
+      document.getElementById("access-heading").textContent = "Use your own GPU";
+      document.getElementById("access-description").textContent = "No fal.ai access code is used in local mode. Follow the setup steps, then open the local studio.";
+      document.getElementById("local-engine-link").hidden = false;
+      document.getElementById("local-setup-link").hidden = false;
+      accessForm.hidden = true;
+      accessStatus.textContent = "This public or local-file page cannot connect to the local GPU service.";
+      statusMessage.textContent = "Start the local video server to generate a video on your PC.";
+    } else {
+      accessStatus.textContent = "Set FAL_KEY and FRAME_LAB_ACCESS_CODE on Vercel, then redeploy.";
     }
 
     function expireAccessCode() {
@@ -1491,29 +1700,41 @@
     }
 
     async function pollForVideo(job, accessCode) {
-      const maxAttempts = 120;
+      const localMode = isLocalGpuServer();
+      const maxAttempts = localMode ? 1200 : 120;
       for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
         await wait(3000);
         const status = await sendApiRequest({
           action: "status",
           requestId: job.requestId,
           statusUrl: job.statusUrl,
-          responseUrl: job.responseUrl
+          responseUrl: job.responseUrl,
+          pollUrl: job.pollUrl,
+          seed: job.seed
         }, accessCode);
         if (status.status === "IN_QUEUE") {
           const position = Number.isInteger(status.queuePosition) ? ` Position in queue: ${status.queuePosition}.` : "";
-          statusMessage.textContent = `Your video is waiting in the provider queue.${position}`;
+          statusMessage.textContent = localMode
+            ? "Your local video job is queued."
+            : `Your video is waiting in the provider queue.${position}`;
         } else if (status.status === "IN_PROGRESS") {
-          statusMessage.textContent = "Your video is rendering. This may take a few minutes.";
+          const stage = status.stage ? ` (${status.stage.replaceAll("_", " ")}).` : ".";
+          statusMessage.textContent = localMode
+            ? `Your local video is rendering${stage} This can take a long time.`
+            : "Your video is rendering. This may take a few minutes.";
         } else if (status.status === "FAILED") {
-          throw new Error(status.error || "The provider could not generate this video.");
+          throw new Error(status.error || (localMode
+            ? "The local model could not generate this video."
+            : "The provider could not generate this video."));
         } else if (status.status === "COMPLETED") {
           return status;
         } else {
           throw new Error("The provider returned an unsupported job status.");
         }
       }
-      throw new Error("Generation is still running. Keep this page open and try again later.");
+      throw new Error(localMode
+        ? "Local generation is still running. Keep this page and the server open, then try again."
+        : "Generation is still running. Keep this page open and try again later.");
     }
 
     form.addEventListener("submit", async (event) => {
@@ -1525,7 +1746,8 @@
         return;
       }
 
-      const accessCode = window.sessionStorage.getItem(accessCodeStorageKey);
+      const localMode = isLocalGpuServer();
+      const accessCode = localMode ? "local" : window.sessionStorage.getItem(accessCodeStorageKey);
       if (!accessCode) {
         statusMessage.textContent = "Unlock the private backend before generating.";
         accessCodeInput.focus();
@@ -1541,42 +1763,57 @@
       generateButton.disabled = true;
       generateButton.textContent = "Submitting video...";
       form.setAttribute("aria-busy", "true");
-      statusMessage.textContent = "Sending your prompt to fal.ai...";
+      statusMessage.textContent = localMode
+        ? "Submitting the prompt to your local GPU..."
+        : "Sending your prompt to fal.ai...";
       try {
         const submitted = await sendApiRequest({ action: "generate", ...settings }, accessCode);
-        if (!submitted.requestId) {
+        if (!submitted.requestId || (localMode && !submitted.pollUrl)) {
           throw new Error("The provider did not return a job ID.");
         }
 
-        statusMessage.textContent = "Video job accepted. Waiting for the render to finish...";
+        statusMessage.textContent = localMode
+          ? "Local video job accepted. Waiting for the render to finish..."
+          : "Video job accepted. Waiting for the render to finish...";
         generateButton.textContent = "Rendering video...";
         const result = await pollForVideo(submitted, accessCode);
         const videoUrl = new URL(result.videoUrl);
-        if (videoUrl.protocol !== "https:") {
+        if (videoUrl.protocol !== "https:" && !(localMode && videoUrl.protocol === "blob:")) {
           throw new Error("The provider returned an invalid video link.");
         }
 
+        if (generatedVideoObjectUrl) {
+          URL.revokeObjectURL(generatedVideoObjectUrl);
+          generatedVideoObjectUrl = "";
+        }
+        if (localMode) {
+          generatedVideoObjectUrl = videoUrl.href;
+        }
         generatedVideo.src = videoUrl.href;
         generatedVideo.load();
         generatedVideo.hidden = false;
         previewFrame.classList.add("has-video");
         previewBadge.textContent = "AI generated";
         sceneCaption.textContent = prompt;
-        outputTitle.textContent = "Seedance 2.0 Fast";
+        outputTitle.textContent = localMode ? "Wan2.1 1.3B · local" : "Seedance 2.0 Fast";
         outputDescription.textContent = `${settings.durationSeconds}s · ${settings.resolution} · ${settings.aspectRatio} · seed ${result.seed ?? settings.seed}`;
         ratioChip.textContent = settings.aspectRatio;
         downloadVideo.href = videoUrl.href;
         downloadVideo.hidden = false;
-        statusMessage.textContent = "Your AI video is ready in the player. Use its controls or open the video link.";
+        statusMessage.textContent = localMode
+          ? "Your local AI video is ready in the player. Use its controls or open the video link."
+          : "Your AI video is ready in the player. Use its controls or open the video link.";
       } catch (error) {
         if (error.status === 401) {
           expireAccessCode();
         }
-        statusMessage.textContent = error.message || "Video generation failed. Check your Vercel deployment and fal.ai account.";
+        statusMessage.textContent = error.message || (localMode
+          ? "Local video generation failed. Check the local server window."
+          : "Video generation failed. Check your Vercel deployment and fal.ai account.");
       } finally {
         form.removeAttribute("aria-busy");
         generateButton.textContent = originalButtonText;
-        generateButton.disabled = !window.sessionStorage.getItem(accessCodeStorageKey);
+        generateButton.disabled = !localMode && !window.sessionStorage.getItem(accessCodeStorageKey);
       }
     });
   </script>
