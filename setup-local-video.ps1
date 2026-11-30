@@ -8,6 +8,11 @@ $engineArchive = Join-Path $engineRoot "sd-engine.zip"
 $stagingDirectory = Join-Path $engineRoot "engine-staging"
 $engineVersionPath = Join-Path $engineRoot "engine-version.txt"
 $engineVersion = "master-1158-b3319c0"
+$ffmpegDirectory = Join-Path $engineRoot "ffmpeg"
+$ffmpegArchive = Join-Path $engineRoot "ffmpeg.zip"
+$ffmpegStagingDirectory = Join-Path $engineRoot "ffmpeg-staging"
+$ffmpegVersionPath = Join-Path $engineRoot "ffmpeg-version.txt"
+$ffmpegVersion = "latest-2026-11-29"
 
 $downloads = @(
   @{
@@ -102,10 +107,42 @@ if (-not $serverExecutable -or -not (Test-Path -LiteralPath $engineVersionPath -
   }
 }
 
+$ffmpegExecutable = Get-ChildItem -LiteralPath $ffmpegDirectory -Filter "ffmpeg.exe" -File -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+$ffprobeExecutable = Get-ChildItem -LiteralPath $ffmpegDirectory -Filter "ffprobe.exe" -File -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+if (-not $ffmpegExecutable -or -not $ffprobeExecutable -or -not (Test-Path -LiteralPath $ffmpegVersionPath -PathType Leaf) -or (Get-Content -LiteralPath $ffmpegVersionPath -Raw).Trim() -ne $ffmpegVersion) {
+  Get-VerifiedDownload -Name "FFmpeg GPL Windows build" -Url "https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-win64-gpl.zip" -Path $ffmpegArchive -Sha256 "450d7d85d3ab1af9a90e8cbc7f85882b3fb0eade796d615857f203120592dd23"
+  if (Test-Path -LiteralPath $ffmpegDirectory) {
+    Remove-Item -LiteralPath $ffmpegDirectory -Recurse -Force
+  }
+  if (Test-Path -LiteralPath $ffmpegStagingDirectory) {
+    Remove-Item -LiteralPath $ffmpegStagingDirectory -Recurse -Force
+  }
+  New-Item -ItemType Directory -Path $ffmpegStagingDirectory | Out-Null
+  try {
+    Expand-Archive -LiteralPath $ffmpegArchive -DestinationPath $ffmpegStagingDirectory -Force
+    $ffmpegExecutable = Get-ChildItem -LiteralPath $ffmpegStagingDirectory -Filter "ffmpeg.exe" -File -Recurse | Select-Object -First 1
+    $ffprobeExecutable = Get-ChildItem -LiteralPath $ffmpegStagingDirectory -Filter "ffprobe.exe" -File -Recurse | Select-Object -First 1
+    if (-not $ffmpegExecutable -or -not $ffprobeExecutable) {
+      throw "The verified FFmpeg archive did not contain ffmpeg.exe and ffprobe.exe."
+    }
+    Move-Item -LiteralPath $ffmpegStagingDirectory -Destination $ffmpegDirectory
+    Set-Content -LiteralPath $ffmpegVersionPath -Value $ffmpegVersion -NoNewline
+  } catch {
+    if (Test-Path -LiteralPath $ffmpegStagingDirectory) {
+      Remove-Item -LiteralPath $ffmpegStagingDirectory -Recurse -Force
+    }
+    throw
+  } finally {
+    if (Test-Path -LiteralPath $ffmpegArchive -PathType Leaf) {
+      Remove-Item -LiteralPath $ffmpegArchive -Force
+    }
+  }
+}
+
 foreach ($download in $downloads | Select-Object -Skip 1) {
   Get-VerifiedDownload -Name $download.Name -Url $download.Url -Path $download.Path -Sha256 $download.Sha256
 }
 
 Write-Host ""
-Write-Host "Local video engine and model files are installed and checksum-verified."
+Write-Host "Local video engine, FFmpeg and model files are installed and checksum-verified."
 Write-Host "Start it with: .\start-local-video.ps1"

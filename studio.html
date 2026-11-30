@@ -1018,6 +1018,7 @@
         <p id="access-description">Enter the access code stored in your Vercel environment settings. It is kept in this browser tab only.</p>
         <a id="local-engine-link" href="http://127.0.0.1:1234/" hidden>Open the local GPU studio</a>
         <a id="local-setup-link" href="https://github.com/karthikreddyb2008-maker/github-portfolio#free-local-video-generation" hidden>Free local setup instructions</a>
+        <a id="local-one-minute-link" href="https://github.com/karthikreddyb2008-maker/github-portfolio#experimental-one-minute-60fps-export" hidden>Experimental one-minute 60fps export</a>
       </div>
       <form class="access-form" id="access-form">
         <label for="access-code">Private access code</label>
@@ -1474,6 +1475,7 @@
       document.getElementById("access-description").textContent = "The local model runs on this computer. Keep the local server window open while generating.";
       document.getElementById("local-engine-link").hidden = true;
       document.getElementById("local-setup-link").hidden = true;
+      document.getElementById("local-one-minute-link").hidden = false;
       accessForm.hidden = true;
       billingConsent.required = false;
       document.getElementById("billing-consent-row").hidden = true;
@@ -1507,6 +1509,7 @@
       document.getElementById("access-description").textContent = "No fal.ai access code is used in local mode. Follow the setup steps, then open the local studio.";
       document.getElementById("local-engine-link").hidden = false;
       document.getElementById("local-setup-link").hidden = false;
+      document.getElementById("local-one-minute-link").hidden = false;
       accessForm.hidden = true;
       accessStatus.textContent = "This public or local-file page cannot connect to the local GPU service.";
       statusMessage.textContent = "Start the local video server to generate a video on your PC.";
