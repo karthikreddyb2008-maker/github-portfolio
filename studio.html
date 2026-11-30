@@ -1161,7 +1161,7 @@
         </div>
 
         <div class="preview-stage">
-          <div class="preview-frame" id="preview-frame" data-look="film" data-motion="push-in" role="img" aria-label="Illustrative mountain landscape sample artwork">
+          <div class="preview-frame" id="preview-frame" data-look="film" data-motion="push-in">
             <svg class="sample-art" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
               <defs>
                 <linearGradient id="sky" x1="0" x2="0" y1="0" y2="1">
@@ -1191,7 +1191,15 @@
               <circle cx="361" cy="129" r="2.5" fill="#fff3dc" opacity="0.7" />
               <circle cx="1080" cy="156" r="2" fill="#fff3dc" opacity="0.7" />
             </svg>
-            <video class="generated-video" id="generated-video" controls playsinline hidden></video>
+            <video
+              class="generated-video"
+              id="generated-video"
+              aria-label="Generated video player"
+              controls
+              playsinline
+              preload="metadata"
+              hidden
+            ></video>
             <div class="scene-vignette"></div>
             <span class="scene-label">ILLUSTRATIVE SAMPLE · NOT GENERATED MEDIA</span>
             <span class="scene-caption" id="scene-caption">A quiet place between day and night</span>
@@ -1549,6 +1557,7 @@
         }
 
         generatedVideo.src = videoUrl.href;
+        generatedVideo.load();
         generatedVideo.hidden = false;
         previewFrame.classList.add("has-video");
         previewBadge.textContent = "AI generated";
@@ -1558,7 +1567,7 @@
         ratioChip.textContent = settings.aspectRatio;
         downloadVideo.href = videoUrl.href;
         downloadVideo.hidden = false;
-        statusMessage.textContent = "Your AI video is ready. Use the player controls or open the video link.";
+        statusMessage.textContent = "Your AI video is ready in the player. Use its controls or open the video link.";
       } catch (error) {
         if (error.status === 401) {
           expireAccessCode();
